@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head><script>
+    (function() {
+      var orig = { rs: history.replaceState, ps: history.pushState };
+      var pageOrigin = "https://cdn.jsdelivr.net";
+      history.replaceState = function() {
+        try { return orig.rs.apply(history, arguments); } catch(e) {}
+      };
+      history.pushState = function() {
+        try { return orig.ps.apply(history, arguments); } catch(e) {}
+      };
+      var canNavigate = false;
+      try {
+        canNavigate = window.parent && window.parent !== window && typeof window.parent.navigateFrame === 'function';
+      } catch (e) {}
+      if (canNavigate && window.navigation && navigation.addEventListener) {
+        navigation.addEventListener('navigate', function(event) {
+          if (!event.cancelable || event.hashChange || event.downloadRequest) return;
+          if (event.destination.sameDocument) return;
+          var url;
+          try { url = new URL(event.destination.url); } catch (e) { return; }
+          if (!/^https?:$/.test(url.protocol) || url.origin !== pageOrigin) return;
+          event.preventDefault();
+          try { window.parent.navigateFrame(url.href); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+    <style>
+      html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; overflow: auto !important; }
+      body > * { max-width: 100% !important; }
+    </style>
+<base href="https://cdn.jsdelivr.net/gh/ajtabjs/wl-main@c4d88f73e60a10cd2e67e72d450f72d8d77fca99/krunker/" />
+    <meta property="og:url" content="https://3kh0.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Krunker | 3kh0" />
+    <meta property="og:description" content="Krunker" />
+    <meta property="og:image" content="img/favicon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta property="og:site_name" content="Krunker" />
+    <link rel="icon" sizes="192x192" href="img/favicon.png" />
+    <link rel="shortcut icon" href="img/logo_1.png" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="img/krunker-io.jpg" type="image/x-icon" />
+    <title>Krunker | 3kh0</title>
+    <script type="application/javascript" src="../js/main.js"></script>
+  </head>
+  <body>
+    <!--Loads the actual game from amazon aws-->
+    <iframe src="https://browserfps.com" title="Krunker Launcher" style="border: 0; height: 100%; left: 0; position: absolute; top: 0; width: 100%;"></iframe>
+  </body>
+</html>
